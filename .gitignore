@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+*.apk
+*.png
+!app/src/**/*.png
+__pycache__/
+
+# Your own source files (college timetable PDF, mess menu photo): kept out of git
+5Y6A.pdf
+mess.jpeg
