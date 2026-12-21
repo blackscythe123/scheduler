@@ -91,6 +91,8 @@ data class Prefs(
     /** Attendance is tracked from this day; earlier classes are in the baselines. */
     val trackFrom: LocalDate? = null,
     val semesterEnd: LocalDate? = null,
+    /** Which lab batch the user is in (1 or 2), or null when not asked yet. Decides which lab is on which day. */
+    val labBatch: Int? = null,
 ) {
     init { require(remindBefore in 0..60) { "Remind 0 to 60 minutes before" } }
 

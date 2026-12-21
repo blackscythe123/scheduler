@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import app.planner.core.AttendanceRule
 import app.planner.core.Baseline
 import app.planner.core.Copy
+import app.planner.core.LabBatch
 import app.planner.core.StartPicks
 import app.planner.data.Repo
 import app.planner.ui.kit.Button
@@ -80,6 +81,7 @@ fun SetupScreen(repo: Repo, again: Boolean = false, onDone: () -> Unit = {}) {
     var target by rememberSaveable { mutableIntStateOf(s.prefs.attendance.target) }
     var rule by rememberSaveable { mutableStateOf(s.prefs.attendance.rule) }
     var lab by rememberSaveable { mutableIntStateOf(s.prefs.attendance.labUnits) }
+    var batch by rememberSaveable { mutableStateOf(s.prefs.labBatch) }
     var hadClasses by rememberSaveable { mutableStateOf(s.baselines.isNotEmpty()) }
     val held = remember { mutableStateMapOf<String, Int>().apply { s.baselines.forEach { (k, b) -> put(k, b.held) } } }
     val att = remember { mutableStateMapOf<String, Int>().apply { s.baselines.forEach { (k, b) -> put(k, b.attended) } } }
@@ -94,7 +96,8 @@ fun SetupScreen(repo: Repo, again: Boolean = false, onDone: () -> Unit = {}) {
     }
 
     fun finish() {
-        repo.update(if (again) "Walkthrough saved" else null, reconcile = true) { st ->
+        repo.update(if (again) "Walkthrough saved" else null, reconcile = true) { before ->
+            val st = batch?.let { LabBatch.set(before, it) } ?: before
             st.copy(
                 semesterName = name.trim().ifBlank { st.semesterName },
                 prefs = st.prefs.copy(setupDone = true, trackFrom = start, attendance = st.prefs.attendance.copy(target = target, rule = rule, labUnits = lab)),
@@ -147,6 +150,14 @@ fun SetupScreen(repo: Repo, again: Boolean = false, onDone: () -> Unit = {}) {
                         Divider()
                         Line("${s.week.periods.size} periods a day", "${Fmt.timeA(s.week.periods.first().start)} to ${Fmt.timeA(s.week.periods.last().end)}")
                         if (s.mess != null) { Divider(); Line("Mess menu", "4 meals, with Sunday and holiday times") }
+                    }
+                    if (LabBatch.applies(s)) {
+                        Space(12.dp)
+                        Secondary("Your lab batch")
+                        Space(6.dp)
+                        Segmented(LabBatch.batches.map<Int, Pair<Int?, String>> { it to "Batch $it" }, batch) { batch = it }
+                        Space(4.dp)
+                        Secondary(batch?.let { LabBatch.describe(s, it) } ?: "The two labs swap days between batches. You can change this later in Timetables.")
                     }
                 }
                 2 -> {

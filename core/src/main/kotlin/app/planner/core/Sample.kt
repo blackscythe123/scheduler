@@ -26,7 +26,9 @@ object Sample {
         Subject("1661", "ICS1661", "Competitive Programming", "Comp. Programming", "Dr. S. M. Dhanya, Dr. J. Anusha", "System Programming Lab"),
         Subject("1662", "ICS1662", "Computer Vision", "Computer Vision", "Dr. Nilu R Salim"),
         Subject("OE1", "OE1", "Open Elective I", "Open Elective"),
-        Subject("LAB", "ICS1611/12", "IoT and Big Data Labs", "Labs", "Dr. K. R. Sarath Chandaran, Dr. Y. V. Lokeswari", "MPC Lab / Computing Lab 5", isLab = true),
+        // The two labs swap days between batches; this week is batch 1 (see LabBatch).
+        Subject("1611", "ICS1611", "IoT Design Laboratory", "IoT Lab", "Dr. K. R. Sarath Chandaran", "MPC Lab", isLab = true),
+        Subject("1612", "ICS1612", "Big Data Management Laboratory", "Big Data Lab", "Dr. Y. V. Lokeswari", "Computing Lab 5", isLab = true),
         Subject("TUT", "TUT", "Tutorial", "Tutorial", counted = false),
         Subject("SELF", "SELF", "Self learning", "Self learning", counted = false),
         Subject("LIB", "LIB", "Library", "Library", counted = false),
@@ -37,9 +39,9 @@ object Sample {
         periods,
         mapOf(
             MONDAY to listOf("1601", "1603", "OE1", "OE1", "1604", "1602", "1662", "MEN"),
-            TUESDAY to listOf("OE1", "OE1", "1601", "1604", "1662", "LAB", "LAB", "LAB"),
+            TUESDAY to listOf("OE1", "OE1", "1601", "1604", "1662", "1611", "1611", "1611"),
             WEDNESDAY to listOf("1602", "1601", "1604", "TUT", "SELF", "1661", "1661", "LIB"),
-            THURSDAY to listOf("1603", "1602", "LAB", "LAB", "LAB", "1603", "TUT", "SELF"),
+            THURSDAY to listOf("1603", "1602", "1612", "1612", "1612", "1603", "TUT", "SELF"),
             FRIDAY to listOf("1604", "1662", "1602", "1661", "1601", "TUT", "TUT", "TUT"),
         ),
     )

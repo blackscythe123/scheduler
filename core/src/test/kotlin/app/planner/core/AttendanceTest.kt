@@ -72,10 +72,10 @@ class AttendanceBookTest {
     }
 
     @Test fun a_lab_block_counts_as_the_chosen_number_of_classes() {
-        val sessions = listOf(s("LAB", Mark.PRESENT, 5), s("LAB", Mark.ABSENT, 5, day = 7))
+        val sessions = listOf(s("1611", Mark.PRESENT, 5), s("1611", Mark.ABSENT, 5, day = 7))
         for (u in 1..3) {
             val b = AttendanceBook(subjects, sessions, settings = AttendanceSettings(labUnits = u))
-            assertEquals(Count(u, 2 * u), b.count("LAB"), "lab units $u")
+            assertEquals(Count(u, 2 * u), b.count("1611"), "lab units $u")
         }
     }
 
@@ -122,8 +122,8 @@ class SessionsTest {
 
     @Test fun a_lab_block_is_one_class_held_when_the_block_ends() {
         val tue = mon.plusDays(1)
-        assertTrue(Sessions.held(tt, subjects, tue, LocalDateTime.of(tue, LocalTime.of(15, 0))).none { it.second == "LAB" })
-        val held = Sessions.held(tt, subjects, tue, LocalDateTime.of(tue, LocalTime.of(16, 0))).filter { it.second == "LAB" }
+        assertTrue(Sessions.held(tt, subjects, tue, LocalDateTime.of(tue, LocalTime.of(15, 0))).none { it.second == "1611" })
+        val held = Sessions.held(tt, subjects, tue, LocalDateTime.of(tue, LocalTime.of(16, 0))).filter { it.second == "1611" }
         assertEquals(listOf(5), held.map { it.first.period })
     }
 

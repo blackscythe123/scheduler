@@ -76,10 +76,10 @@ import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 
 /**
- * Lawnchair's swipe-left page. Lawnchair binds here with action com.android.launcher3.WINDOW_OVERLAY
+ * The swipe-left page for launchers that use the launcher overlay protocol. They bind here with action com.android.launcher3.WINDOW_OVERLAY
  * and data app://<launcher package>:<launcher uid>. We draw a window on the launcher's window token,
  * slide it with the launcher's scroll, and handle the swipe back ourselves.
- * Protocol notes and sources: docs/lawnchair-feed.md.
+ * Protocol notes and sources: docs/launcher-feed.md.
  */
 class FeedService : Service() {
     private val overlays = mutableMapOf<Int, Overlay>()

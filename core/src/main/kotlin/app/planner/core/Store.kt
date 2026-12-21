@@ -86,7 +86,7 @@ object Codec {
             o = JsonObject(step(o) + ("version" to JsonPrimitive(n + 1)))
         }
         return try {
-            Loaded.Ok(json.decodeFromJsonElement(AppState.serializer(), o), if (v < AppState.VERSION) v else null)
+            Loaded.Ok(SeedFixes.apply(json.decodeFromJsonElement(AppState.serializer(), o)), if (v < AppState.VERSION) v else null)
         } catch (e: Exception) {
             Loaded.Broken(e.message?.lineSequence()?.firstOrNull()?.take(160) ?: "unexpected content")
         }

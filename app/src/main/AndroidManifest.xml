@@ -44,7 +44,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Lawnchair swipe-left page (docs/lawnchair-feed.md). Scheme only: a host would break discovery. -->
+        <!-- Launcher overlay swipe-left page (docs/launcher-feed.md). Scheme only: a host would break discovery. -->
         <service android:name=".feed.FeedService" android:exported="true" android:enabled="true">
             <intent-filter>
                 <action android:name="com.android.launcher3.WINDOW_OVERLAY" />

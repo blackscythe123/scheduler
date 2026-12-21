@@ -60,5 +60,13 @@ if 'android:canRetrieveWindowContent="false"' not in edge_xml or 'accessibilityE
     errs.append('edge_service.xml: the edge swipe must only listen for window changes and never read screen content')
 if 'android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"' not in manifest:
     errs.append('AndroidManifest.xml: the edge service must be bindable only by the system (BIND_ACCESSIBILITY_SERVICE)')
+# Rule 10: the app never names Lawnchair (owner, 2026-12-22). The page works on any launcher.
+for src in list((root / 'app/src').rglob('*')) + list((root / 'core/src').rglob('*')):
+    if src.is_file() and src.suffix in ('.kt', '.xml', '.aidl', '.json', '.txt') and 'lawnchair' in src.read_text(encoding='utf-8', errors='ignore').lower():
+        errs.append(f'{src.relative_to(root)}: do not mention Lawnchair in the app')
+# Rule 11: the lab batch is asked, not fixed (owner, 2026-12-22). Both screens must offer it.
+for name in ('Timetables.kt', 'SetupScreen.kt'):
+    if 'LabBatch.set(' not in (root / 'app/src/main/kotlin/app/planner/ui' / name).read_text(encoding='utf-8'):
+        errs.append(f'{name}: must let the user pick their lab batch (LabBatch.set)')
 print('\n'.join(errs) if errs else 'ui lint ok')
 sys.exit(1 if errs else 0)

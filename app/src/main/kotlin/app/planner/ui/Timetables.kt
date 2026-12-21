@@ -23,9 +23,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.planner.core.AppState
 import app.planner.core.Item
+import app.planner.core.LabBatch
 import app.planner.core.Routines
 import app.planner.data.Repo
 import app.planner.ui.kit.AppBar
+import app.planner.ui.kit.Space
+import app.planner.ui.kit.Segmented
 import app.planner.ui.kit.Button
 import app.planner.ui.kit.ButtonKind
 import app.planner.ui.kit.Divider
@@ -89,6 +92,18 @@ fun TimetablesScreen(s: AppState, repo: Repo, nav: Nav) {
                 Divider()
                 Line("Import from a PDF or photo", "Replaces the class timetable after you check it", onClick = { nav.go(Route.Import) })
             }
+        }
+        if (LabBatch.applies(s)) item {
+            Secondary("Lab batch")
+            Space(6.dp)
+            Segmented(LabBatch.batches.map<Int, Pair<Int?, String>> { it to "Batch $it" }, s.prefs.labBatch) { b ->
+                if (b != null) repo.update("Batch $b: ${LabBatch.describe(s, b)}", reconcile = true) { LabBatch.set(it, b) }
+            }
+            Space(4.dp)
+            Secondary(
+                s.prefs.labBatch?.let { LabBatch.describe(s, it) + ". Switching keeps every mark on the day you made it." }
+                    ?: "Pick your batch so each lab shows on the right day.",
+            )
         }
         s.mess?.let { m ->
             item {

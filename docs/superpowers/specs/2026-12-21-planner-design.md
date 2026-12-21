@@ -88,4 +88,4 @@ Exact spacing, motion curves, icon set, OCR heuristics, Room schema details, and
   window, and Android 14+ blocks it from opening Planner otherwise. Asked for from Settings only.
 - **Marks are never rewritten.** When a class stops being held (cancelled, holiday, timetable edited),
   its mark is parked and comes back if the class does.
-- See `docs/lawnchair-feed.md` and `docs/test-report-2026-12-21.md`.
+- See `docs/launcher-feed.md` and `docs/test-report-2026-12-21.md`.

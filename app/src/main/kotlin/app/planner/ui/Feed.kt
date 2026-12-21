@@ -345,11 +345,9 @@ fun FeedEditorScreen(s: AppState, repo: Repo, nav: Nav) {
             }
         }
         item {
-            Group("Set up in Lawnchair", footer = "Widgets: long press your home screen, choose Widgets, then Planner.") {
-                Line("1. Lawnchair settings, Home screen, Feed: turn on Show feed")
-                Line("2. Feed provider: choose Planner")
-                Line("3. If Planner is not listed", "Lawnchair lists only feeds it knows. Type /lawnchairdebug in the app drawer search, tap the new wrench icon at the top of Lawnchair settings, and turn on pref_ignoreFeedWhitelist.")
-                Line("4. In Planner Settings, Swipe-left page", "Tap Open Planner from this page and allow Display over other apps, so tapping a card opens the app")
+            Group("Show this page on your home screen", footer = "Widgets: long press your home screen, choose Widgets, then Planner.") {
+                Line("1. Planner Settings, Home screen", "Tap Swipe in from the left edge")
+                Line("2. Turn on Planner edge swipe", "If Android says it is a restricted setting, open Planner's App info, tap the menu, and choose Allow restricted settings")
             }
         }
     }

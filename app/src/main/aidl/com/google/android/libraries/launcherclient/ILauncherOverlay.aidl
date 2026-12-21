@@ -1,4 +1,4 @@
-// Copied from Lawnchair (lawnchair/aidl/com/google/android/libraries/launcherclient), 16-dev @ b4c1d39.
+// The launcher overlay interface (com.google.android.libraries.launcherclient); source in docs/launcher-feed.md.
 // Method order sets the binder transaction codes; do not reorder. Codes verified against libGoogleFeed.jar.
 package com.google.android.libraries.launcherclient;
 
