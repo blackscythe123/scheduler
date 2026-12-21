@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Page widget: side-by-side cards line up; a tall card is two cards plus the 10dp gap. -->
+    <dimen name="page_card">128dp</dimen>
+    <dimen name="page_card_tall">266dp</dimen>
+</resources>

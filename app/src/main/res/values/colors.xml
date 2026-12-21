@@ -1,0 +1,7 @@
+<resources>
+    <color name="ic_bg">#FF004BBF</color>
+    <!-- Widget colours: Glass light tokens card / text / secondary (AAA, see GlassContrastTest). -->
+    <color name="w_card">#FFFFFFFF</color>
+    <color name="w_text">#FF1C1C1E</color>
+    <color name="w_secondary">#FF46464B</color>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Planner</string>
+    <string name="widget_next">Your next class, and the one on now</string>
+    <string name="widget_attendance">Overall attendance and what you can miss</string>
+    <string name="widget_today">The rest of today</string>
+    <string name="widget_page">A full page of Planner cards. Put it on your leftmost home screen</string>
+    <string name="edge_label">Planner edge swipe</string>
+    <string name="edge_summary">Swipe right from the left edge of the home screen to slide in your Planner page.</string>
+    <string name="edge_description">Adds a thin strip on the left edge of your home screen. Swipe right from it to slide in your Planner page. Planner only checks whether the home screen is in front. It does not read what is on your screen or what you type.</string>
+</resources>
