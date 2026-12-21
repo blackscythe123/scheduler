@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planner 0.4 redesign</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ptx);-webkit-font-smoothing:antialiased;transition:background-color .4s,color .4s}
+body[data-theme=light]{--page:#e6e6eb;--ptx:#1d1d1f;--bg:#f2f2f7;--card:#fff;--tx:#1c1c1e;--tx2:#46464b;--line:rgba(60,60,67,.14);--fill:rgba(118,118,128,.12);--glass:rgba(255,255,255,.82);--acc:#004bbf;--onacc:#fff;--ok:#0b6b2e;--warn:#8a4b00;--bad:#b3141f;--scrim:rgba(0,0,0,.32);
+ --c0:#5856d6;--c1:#007aff;--c2:#ff9500;--c3:#30b0c7;--c4:#ff2d55;--c5:#af52de;--c6:#34c759;--c7:#a2845e;--wall:linear-gradient(165deg,#9cc7ff 0%,#d9c8ff 55%,#ffd1e8 100%)}
+body[data-theme=dark]{--page:#0c0c0e;--ptx:#f5f5f7;--bg:#000;--card:#1c1c1e;--tx:#fff;--tx2:#c4c4cc;--line:rgba(84,84,88,.5);--fill:rgba(118,118,128,.26);--glass:rgba(37,37,40,.82);--acc:#5aa2ff;--onacc:#000;--ok:#5fdc8a;--warn:#ffb347;--bad:#ff8a80;--scrim:rgba(0,0,0,.55);
+ --c0:#5e5ce6;--c1:#0a84ff;--c2:#ff9f0a;--c3:#40c8e0;--c4:#ff375f;--c5:#bf5af2;--c6:#30d158;--c7:#ac8e68;--wall:linear-gradient(165deg,#16274a 0%,#2b2050 55%,#43213d 100%)}
+
+.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(20px);background:color-mix(in srgb,var(--page) 80%,transparent);border-bottom:1px solid var(--line)}
+.top-in{max-width:1560px;margin:auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font-size:22px;letter-spacing:-.02em}
+.top p{font-size:13px;color:var(--tx2);max-width:760px}
+.tgl{padding:8px 14px;border-radius:99px;background:var(--fill);font-weight:600;font-size:13px}
+.stage{max-width:1560px;margin:auto;padding:12px 28px 80px;display:flex;flex-wrap:wrap;gap:44px 36px;justify-content:center}
+.group-h{width:100%;text-align:center;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);margin-top:22px}
+.shot{display:flex;flex-direction:column;align-items:center;gap:14px;width:320px}
+figcaption{font-size:13px;color:var(--tx2);text-align:center;max-width:310px}
+figcaption b{display:block;color:var(--ptx);font-size:15px;margin-bottom:2px}
+
+.phone{width:320px;height:690px;border-radius:46px;padding:8px;background:linear-gradient(145deg,#2c2c2e,#0d0d0e);box-shadow:0 30px 60px -22px rgba(0,0,0,.4);flex:none}
+.scr{position:relative;height:100%;border-radius:38px;overflow:hidden;background:var(--bg);color:var(--tx);isolation:isolate}
+.scr.wall{background:var(--wall)}
+.sb{position:absolute;top:0;left:0;right:0;height:34px;display:flex;align-items:center;justify-content:space-between;padding:2px 24px 0;font-size:12px;font-weight:600;z-index:40}
+.body{position:absolute;inset:0;overflow-y:auto;padding:40px 14px 110px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+
+/* top bar inside the app */
+.bar{display:flex;align-items:center;gap:8px;padding:4px 0 6px}
+.ib{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none}
+.ib.f{background:var(--fill)}
+.ib.p{background:var(--acc);color:var(--onacc)}
+.ib svg{width:22px;height:22px}
+.bar .t{flex:1;min-width:0}
+.bar small{display:block;font-size:12px;color:var(--tx2);font-weight:600}
+.bar h2{font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.sec{font-size:12px;font-weight:700;color:var(--tx2);padding:18px 6px 8px;letter-spacing:.04em;text-transform:uppercase}
+.card{background:var(--card);border-radius:20px;padding:14px}
+.card+.card{margin-top:10px}
+.row{display:flex;align-items:center;gap:10px}
+.row+.row{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.muted{color:var(--tx2);font-size:13px}
+.b{font-weight:650}
+.chev{margin-left:auto;color:var(--tx2);font-size:20px}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--fill);color:var(--tx)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.tag.acc{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--acc)}
+.big{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.mk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.mk button{min-height:44px;border-radius:12px;background:var(--fill);font-weight:650;font-size:13px}
+.mk button.p{background:var(--ok);color:var(--card)}
+.mk button.a{background:var(--bad);color:var(--card)}
+.btn{display:block;width:100%;min-height:48px;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:650;margin-top:10px}
+.btn.t{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.btn.ghost{background:none;color:var(--acc)}
+.time{width:52px;flex:none;font-size:12.5px;font-weight:650}
+.time small{display:block;color:var(--tx2);font-weight:500}
+.tl .card{padding:12px 14px}
+.clash{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.clash .card{margin:0!important;border:2px solid color-mix(in srgb,var(--warn) 55%,transparent)}
+.chg{font-size:12.5px;font-weight:650;color:var(--acc);margin-left:auto;padding:10px 6px}
+
+/* bottom bar */
+.tabbar{position:absolute;left:12px;right:12px;bottom:12px;height:62px;border-radius:31px;background:var(--glass);backdrop-filter:blur(24px);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.14);z-index:15}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:650;color:var(--tx2)}
+.tabbar button.on{color:var(--acc)}
+.tabbar svg{width:24px;height:24px}
+
+/* sheets, drawer, dialogs */
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:20}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;padding:10px 16px 22px;z-index:21;max-height:86%;overflow:auto}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--fill);margin:0 auto 12px}
+.sheet h3{font-size:19px;margin-bottom:4px}
+.field{background:var(--fill);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;display:flex;justify-content:space-between}
+.field span{color:var(--tx2)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:10px;padding:2px;margin-top:10px}
+.seg button{padding:8px 4px;font-size:12.5px;font-weight:650;border-radius:8px;color:var(--tx2)}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.warnbox{margin-top:10px;border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--tx);font-size:13px}
+.warnbox b{color:var(--warn)}
+.drawer{position:absolute;top:0;bottom:0;left:0;width:82%;background:var(--card);z-index:21;padding:48px 14px 20px;border-radius:0 28px 28px 0}
+.dl{display:flex;align-items:center;gap:14px;min-height:52px;padding:0 10px;border-radius:14px;font-weight:600}
+.dl svg{width:22px;height:22px;color:var(--acc)}
+.dl.on{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.dialog{position:absolute;left:22px;right:22px;top:30%;background:var(--card);border-radius:24px;padding:20px;z-index:22;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dialog h3{font-size:18px;margin:8px 0 6px}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-top:8px}
+.cal i{font-style:normal;font-size:11px;color:var(--tx2);font-weight:700;padding:4px 0}
+.cal b{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-size:12.5px;font-weight:600;margin:2px}
+.cal b.p{background:var(--ok);color:var(--card)}
+.cal b.a{background:var(--bad);color:var(--card)}
+.cal b.m{background:var(--warn);color:var(--card)}
+.cal b.u{box-shadow:inset 0 0 0 1.5px var(--tx)}
+.cal b.td{box-shadow:inset 0 0 0 2.5px var(--acc)}
+.cal b.f{color:var(--tx2);font-weight:500}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--tone) calc(var(--v)*1%),var(--fill) 0);position:relative}
+.ring::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--card)}
+.ring b{position:relative;z-index:1;font-size:20px}
+.ring.sm{width:54px;height:54px}.ring.sm::after{inset:5px}.ring.sm b{font-size:14px}
+.pill{margin-left:auto;font-weight:700;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--fill)}
+
+/* week grid */
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.strip div{text-align:center;padding:6px 0;border-radius:14px;background:var(--card);font-size:11px;font-weight:600;color:var(--tx2)}
+.strip div b{display:block;font-size:16px;color:var(--tx)}
+.strip div.on{background:var(--acc);color:var(--onacc)}
+.strip div.on b{color:var(--onacc)}
+
+/* walkthrough */
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0 14px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--fill)}
+.dots i.on{background:var(--acc);width:20px;border-radius:4px}
+.wt h2{font-size:28px;letter-spacing:-.02em;line-height:1.1;margin:6px 0 8px}
+.perm{display:flex;gap:12px;align-items:flex-start}
+.perm .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);flex:none}
+.perm .ic svg{width:20px;height:20px}
+.ok{color:var(--ok);font-weight:700;font-size:13px}
+.sys{position:absolute;left:18px;right:18px;bottom:24px;background:#2b2b2e;color:#fff;border-radius:26px;padding:20px;z-index:23;font-size:14px}
+.sys h4{font-size:16px;margin:8px 0 6px;text-align:center}
+.sys .sb2{display:flex;justify-content:flex-end;gap:18px;margin-top:14px;font-weight:650;color:#a8c7ff}
+
+/* home screen */
+.w{background:rgba(255,255,255,.86);color:#1c1c1e;border-radius:22px;padding:12px 14px;margin-bottom:8px}
+body[data-theme=dark] .w{background:rgba(28,28,30,.88);color:#fff}
+.w small{font-size:10.5px;font-weight:800;letter-spacing:.05em;opacity:.75}
+.w b{display:block;font-size:17px}
+.w p{font-size:12.5px;opacity:.9}
+.pdots{display:flex;gap:5px;justify-content:center;position:absolute;bottom:92px;left:0;right:0}
+.pdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}
+.pdots i.on{background:#fff}
+.dock{position:absolute;bottom:18px;left:18px;right:18px;height:62px;border-radius:24px;background:rgba(255,255,255,.3);display:flex;justify-content:space-around;align-items:center}
+.dock i{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.75)}
+</style>
+</head>
+<body data-theme="light">
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-today" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15" r="2" fill="currentColor"/></symbol>
+ <symbol id="i-today-f" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="currentColor"/><path d="M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3.5 10h17" stroke="var(--glass)" stroke-width="1.8"/><circle cx="12" cy="15" r="2" fill="var(--glass)"/></symbol>
+ <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".35"/><path d="M12 4a8 8 0 0 1 7.6 10.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-ring-f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M12 6.5a5.5 5.5 0 0 1 5.2 7.3" fill="none" stroke="var(--glass)" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10h16M4 15h16M10 4v16" stroke="currentColor" stroke-width="1.6"/></symbol>
+ <symbol id="i-grid-f" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/><path d="M4 10h16M4 15h16M10 4v16" stroke="var(--glass)" stroke-width="1.6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-batt" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 10.5v3M7 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-5v-5h-4v5H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-4 10 4-10 4zM6 11v5c3 2 9 2 12 0v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 7 0 9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></symbol>
+ <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="top"><div class="top-in">
+ <div><h1>Planner 0.4: new design</h1><p>Mockups only. Four tabs with icons, a ☰ menu for everything rarely used, one job per screen, named timetables, changes and clashes on Today, semesters, and a 5-step walkthrough that asks for every permission inside the app. Revised after the EGM review.</p></div>
+ <button class="tgl" onclick="document.body.dataset.theme=document.body.dataset.theme==='light'?'dark':'light'">Light / dark</button>
+</div></header>
+
+<main class="stage" id="stage"></main>
+
+<script>
+const TABS=[["Today","today"],["Attendance","ring"],["Timetables","grid"],["Plan","check"]];
+const ic=(n)=>`<svg><use href="#i-${n}"/></svg>`;
+const tabbar=(on)=>`<nav class="tabbar">${TABS.map(([l,i])=>`<button class="${l===on?'on':''}">${ic(l===on&&i!=='check'?i+'-f':i)}${l}</button>`).join('')}</nav>`;
+const sb=`<div class="sb"><span>9:41</span><span>5G ▮▮▮ 76%</span></div>`;
+const bar=(small,title,right='')=>`<div class="bar"><button class="ib f" aria-label="Menu">${ic('menu')}</button><div class="t"><small>${small}</small><h2>${title}</h2></div>${right}</div>`;
+const plus=`<button class="ib p" aria-label="Add">${ic('plus')}</button>`;
+const phone=(inner,{wall=false}={})=>`<div class="phone"><div class="scr ${wall?'wall':''}">${sb}${inner}</div></div>`;
+const shot=(title,cap,inner,opt)=>`<figure class="shot">${phone(inner,opt)}<figcaption><b>${title}</b>${cap}</figcaption></figure>`;
+const H=(t)=>`<div class="group-h">${t}</div>`;
+
+const today=`<div class="body">${bar('Monday, 21 December','Today',plus)}
+ <div class="card row" style="padding:10px 14px;margin-bottom:10px"><div class="ring sm" style="--v:82;--tone:var(--ok)"><b>82%</b></div><div><div class="b" style="color:var(--ok)">Safe to miss 3</div><div class="muted">Overall attendance</div></div><span class="chev">›</span></div>
+ <div class="card"><div class="eyebrow">NOW · UNTIL 10:35</div><div class="big">Big Data Management</div><div class="muted">LH 02 · Dr. Kavitha</div>
+  <div class="row" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px"><span class="muted b">NEXT</span><span class="b">Computer Vision</span><span class="muted" style="margin-left:auto">10:35 · in 12 min</span></div></div>
+ <div class="sec">To mark · 3</div><div class="muted b" style="padding:0 6px 6px">Today</div>
+ <div class="card"><div class="row"><span class="dot" style="background:var(--c1)"></span><span class="b">Introduction to IoT</span><span class="muted" style="margin-left:auto">8:00 · 90%</span></div>
+  <div class="mk"><button>Present</button><button>Absent</button><button>No class</button></div></div>
+ <div class="card"><div class="row"><span class="dot" style="background:var(--c2)"></span><span class="b">Distributed Systems</span><span class="muted" style="margin-left:auto">8:45 · 74%</span></div>
+  <div class="mk"><button class="p">Present</button><button>Absent</button><button>No class</button></div></div>
+ <div class="muted b" style="padding:12px 6px 6px">Saturday 19 · marked late</div>
+ <div class="card"><div class="row"><span class="dot" style="background:var(--c3)"></span><span class="b">Big Data Mgmt</span><span class="tag acc">Swapped</span><button class="chg" style="padding:4px 0 4px 6px">Change</button></div>
+  <div class="muted">Was Computer Vision · working Saturday</div>
+  <div class="mk"><button>Present</button><button>Absent</button><button>No class</button></div></div>
+ <div class="sec">Rest of today</div>
+ <div class="tl">
+  <div class="row" style="align-items:flex-start"><div class="time">10:35<small>11:20</small></div><div class="card" style="flex:1"><div class="row"><span class="dot" style="background:var(--c5)"></span><span class="b">Computer Vision</span><button class="chg">Change</button></div></div></div>
+  <div class="card" style="margin:8px 0 0 62px;padding:10px 14px"><div class="row"><span class="muted b">Routines</span><span class="muted">Lunch 12:05 · Gym 6:00</span><span class="chev">›</span></div></div>
+  <div class="row" style="align-items:flex-start;margin-top:8px"><div class="time">2:10<small>2:55</small></div><div style="flex:1"><span class="tag warn" style="display:inline-block;margin-bottom:6px">Clash</span>
+   <div class="card" style="border:2px solid color-mix(in srgb,var(--warn) 55%,transparent)"><div class="row"><span class="dot" style="background:var(--c4)"></span><span class="b">Competitive Prog.</span><span class="tag acc" style="margin-left:auto">Planned skip</span></div></div>
+   <div class="card" style="border:2px solid color-mix(in srgb,var(--warn) 55%,transparent);margin-top:6px"><span class="b">Club meet</span><div class="muted">2:30 to 3:30</div></div></div></div>
+ </div></div>${tabbar('Today')}`;
+
+const changeSheet=`<div class="body" style="filter:blur(0)">${bar('Monday, 21 December','Today',plus)}</div>${tabbar('Today')}<div class="scrim"></div>
+ <div class="sheet"><div class="grab"></div><h3>Change Computer Vision</h3><div class="muted">Saturday 19 December, 10:35 to 11:20 · two days ago</div>
+ <div class="seg"><button class="on">Swap</button><button>Other subject</button><button>Extend</button><button>Cancel</button></div>
+ <div class="field">Swap with <b>Tue · 2nd period (IoT)</b></div>
+ <div class="sec" style="padding-left:0">How long</div>
+ <div class="seg" style="margin-top:0"><button class="on">Just that day</button><button>Every week</button><button>Until…</button></div>
+ <div class="warnbox">Recording it late is fine: any mark moves to the subject actually taught. Nothing is lost if you undo.</div>
+ <button class="btn">Save change</button><button class="btn ghost">Cancel</button></div>`;
+
+const addSheet=`<div class="body">${bar('Monday, 21 December','Today',plus)}</div>${tabbar('Today')}<div class="scrim"></div>
+ <div class="sheet"><div class="grab"></div>
+ <div class="seg" style="margin-top:0"><button class="on">Event</button><button>Task</button><button>Thought</button></div>
+ <div class="field" style="margin-top:12px"><b>Club meet</b></div>
+ <div class="field"><span>Date</span><b>Today</b></div>
+ <div class="field"><span>From</span><b>2:30 pm</b></div>
+ <div class="field"><span>To</span><b>3:30 pm</b></div>
+ <div class="warnbox"><b>Clashes</b> with Competitive Programming, 2:10 to 2:55. Both will show on Today.<div style="display:flex;gap:8px;margin-top:8px"><span class="tag acc">Keep both</span><span class="tag">Plan to skip the class</span><span class="tag">Change time</span></div></div>
+ <div class="field"><span>Repeat</span><b>Never</b></div>
+ <div class="field"><span>Remind me</span><b>10 min before</b></div>
+ <button class="btn">Add event</button></div>`;
+
+const att=`<div class="body">${bar('Target 75%','Attendance')}
+ <div class="row" style="gap:6px;margin:0 0 10px"><span class="tag acc">Semester 6</span><span class="tag">Semester 5</span><span class="tag">Semester 4</span></div>
+ <div class="card row" style="gap:16px"><div class="ring" style="--v:82;--tone:var(--ok)"><b>82%</b></div><div><div class="b" style="color:var(--ok)">Safe to miss 3</div><div class="muted">41 of 50 classes</div></div></div>
+ <div class="card row" style="margin-top:10px"><span class="b">4 classes to mark</span><span class="chev">›</span></div>
+ <div class="sec">Subjects</div>
+ <div class="card">
+ ${[['Big Data Management','c3',86,'ok'],['Computer Vision','c5',78,'ok'],['Distributed Systems','c2',74,'bad'],['Introduction to IoT','c1',90,'ok'],['Open Elective I','c6',80,'ok']].map(([n,c,v,t])=>`<div class="row"><span class="dot" style="background:var(--${c})"></span><span>${n}</span><span class="pill" style="color:var(--${t})">${v}%</span></div>`).join('')}
+ </div>
+ <div class="card row" style="margin-top:10px"><span class="muted">Rule: overall only · labs count 2</span><span class="chev">›</span></div>
+ </div>${tabbar('Attendance')}`;
+
+const cal=(()=>{let h='<i>Mo</i><i>Tu</i><i>We</i><i>Th</i><i>Fr</i><i>Sa</i><i>Su</i><b></b>';
+ const k={1:'p',2:'p',3:'a',4:'p',7:'p',8:'p',9:'m',10:'p',11:'p',14:'p',15:'a',16:'p',17:'u',18:'u'};
+ for(let d=1;d<=31;d++){const c=d===21?'p td':d>21?'f':(k[d]||'');h+=`<b class="${c}">${d}</b>`}return h})();
+const subject=`<div class="body"><div class="bar"><button class="ib f">‹</button><div class="t"><small>ICS1603 · Dr. Kavitha</small><h2>Big Data Management</h2></div></div>
+ <div class="card row" style="gap:16px"><div class="ring" style="--v:86;--tone:var(--ok)"><b>86%</b></div><div><div>Present 12</div><div>Absent 2</div><div>Total 14</div></div></div>
+ <div class="b" style="color:var(--ok);padding:10px 6px">Safe to miss 2 more</div>
+ <div class="card"><div class="row"><button class="ib f">‹</button><span class="b" style="flex:1;text-align:center">December 2026</span><span style="width:44px"></span></div><div class="cal">${cal}</div>
+ <div class="muted" style="margin-top:8px">● Present ● Absent ● Mixed ○ To mark · tap a past day</div></div>
+ </div>${tabbar('Attendance')}`;
+
+const tt=`<div class="body">${bar('Week of 21 December','Timetables',`<button class="ib f" aria-label="Change a class">${ic('swap')}</button>`)}
+ <div class="strip">${['Mo 21','Tu 22','We 23','Th 24','Fr 25','Sa 26','Su 27'].map((d,i)=>`<div class="${i?'':'on'}">${d.split(' ')[0]}<b>${d.split(' ')[1]}</b></div>`).join('')}</div>
+ <div class="row" style="gap:6px;margin:8px 0"><span class="tag acc">Classes</span><span class="tag acc">Mess</span><span class="tag acc">Gym</span><span class="tag">+ Show</span></div>
+ <div class="card">${[['8:00','Introduction to IoT','c1'],['8:45','Distributed Systems','c2'],['9:50','Big Data Management','c3'],['10:35','Computer Vision','c5'],['12:05','Lunch · Mess','c7'],['1:05','Open Elective I','c6'],['2:10','Competitive Prog.','c4'],['6:00','Gym','c0']].map(([t,n,c])=>`<div class="row"><span class="time" style="width:44px">${t}</span><span class="dot" style="background:var(--${c})"></span><span>${n}</span></div>`).join('')}</div>
+ <div class="sec">Manage timetables</div>
+ <div class="card"><div class="row"><span class="b">Semester 6 classes</span><span class="tag acc" style="margin-left:auto">Counts attendance</span></div>
+  <div class="row"><span class="b">Mess</span><span class="tag" style="margin-left:auto">Mess menu</span></div>
+  <div class="row"><span class="b">Gym</span><span class="tag" style="margin-left:auto">Routine</span></div>
+  <div class="row" style="color:var(--acc)"><span class="b">+ Add timetable</span></div></div>
+ </div>${tabbar('Timetables')}`;
+
+const ttEdit=`<div class="body"><div class="bar"><button class="ib f">‹</button><div class="t"><small>Routine · shown on Today</small><h2>Gym</h2></div></div>
+ <div class="card"><div class="row"><span>Name</span><b style="margin-left:auto">Gym</b></div><div class="row"><span>Show on Today</span><span class="tag acc" style="margin-left:auto">On</span></div><div class="row"><span>Remind me</span><b style="margin-left:auto">10 min before</b></div></div>
+ <div class="sec">Rows</div>
+ <div class="card"><div class="row"><span class="time">6:00<small>7:00</small></span><span>Workout</span><span class="muted" style="margin-left:auto">Mon Wed Fri</span></div><div class="row"><span class="time">7:00<small>7:30</small></span><span>Run</span><span class="muted" style="margin-left:auto">Sat</span></div><div class="row" style="color:var(--acc)"><b>+ Add row</b></div></div>
+ <div class="sec">New timetable from</div>
+ <div class="card"><div class="row"><span>Import a PDF or photo</span><span class="chev">›</span></div><div class="row"><span>Copy an existing one</span><span class="chev">›</span></div><div class="row"><span>Mess preset</span><span class="chev">›</span></div><div class="row"><span>Start empty</span><span class="chev">›</span></div></div>
+ <button class="btn ghost" style="color:var(--bad)">Delete timetable</button>
+ </div>${tabbar('Timetables')}`;
+
+const plan=`<div class="body">${bar('3 open','Plan',plus)}
+ <div class="seg" style="margin:0 0 10px"><button class="on">Tasks</button><button>Events</button><button>Thoughts</button></div>
+ <div class="sec">Today</div>
+ <div class="card"><div class="row"><span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--tx2)"></span><span>Submit CV assignment</span><span class="muted" style="margin-left:auto">5 pm</span></div><div class="row"><span style="width:22px;height:22px;border-radius:50%;background:var(--ok)"></span><span class="muted" style="text-decoration:line-through">Return library book</span></div></div>
+ <div class="sec">Any day</div>
+ <div class="card"><div class="row"><span style="width:22px;height:22px;border-radius:50%;border:2px solid var(--tx2)"></span><span>Buy lab record</span></div></div>
+ </div>${tabbar('Plan')}`;
+
+const drawer=`<div class="body">${bar('Monday, 21 December','Today',plus)}</div>${tabbar('Today')}<div class="scrim"></div>
+ <div class="drawer"><div class="b" style="font-size:22px;padding:0 10px 4px">Planner</div><div class="muted" style="padding:0 10px 14px">Semester 6 · since 6 Jan</div>
+ ${[['cap','Semesters'],['gear','Settings'],['play','Walkthrough'],['note','About']].map(([i,l],n)=>`<div class="dl">${ic(i)}${l}</div>`).join('')}</div>`;
+
+const settings=`<div class="body"><div class="bar"><button class="ib f">‹</button><div class="t"><h2>Settings</h2></div></div>
+ <div class="card">${[['bell','Reminders','10 min before · check-in 8:30 pm'],['ring','Attendance rules','75% · overall · labs count 2'],['today','Appearance','System theme'],['batt','Permissions','Battery: needs a tap'],['home','Home screen page','Added'],['cloud','Backup','Last: yesterday']].map(([i,t,d])=>`<div class="row" style="min-height:48px"><span class="perm"><span class="ic">${ic(i)}</span></span><div><div class="b">${t}</div><div class="muted">${d}</div></div><span class="chev">›</span></div>`).join('')}</div>
+ <div class="muted" style="padding:12px 6px">One screen, six short rows. Each opens one small page.</div></div>`;
+
+const sems=`<div class="body"><div class="bar"><button class="ib f">‹</button><div class="t"><small>Your attendance over time</small><h2>Semesters</h2></div></div>
+ <div class="card"><div class="row"><div><div class="b">Semester 6</div><div class="muted">6 Jan to now · current</div></div><span class="pill" style="color:var(--ok)">82%</span></div></div>
+ <div class="card"><div class="row"><div><div class="b">Semester 5</div><div class="muted">July to November · ended</div></div><span class="pill" style="color:var(--ok)">88%</span><span class="chev" style="margin-left:6px">›</span></div></div>
+ <div class="card"><div class="row"><div><div class="b">Semester 4</div><div class="muted">January to May · ended</div></div><span class="pill" style="color:var(--ok)">79%</span><span class="chev" style="margin-left:6px">›</span></div></div>
+ <button class="btn t">End Semester 6</button><button class="btn">Start a new semester</button>
+ <div class="muted" style="padding:10px 6px">Ended semesters stay readable: numbers, subjects and calendars. A new semester asks its start date and timetable.</div></div>`;
+
+const wt=(n,inner)=>`<div class="body wt"><div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>${inner}</div>`;
+const w1=wt(0,`<small class="muted b">STEP 1 OF 5</small><h2>When did this semester start?</h2><div class="muted">Your first day of classes. Attendance counts from here; you can mark past days on each subject's calendar.</div>
+ <div class="card" style="margin-top:14px"><div class="field" style="margin:0"><span>Name</span><b>Semester 6</b></div><div class="field"><span>First day</span><span>Pick a date</span></div><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><span class="tag">This Monday</span><span class="tag">1st of this month</span><span class="tag acc">Pick a date</span></div></div>
+ <button class="btn">Next</button><button class="btn ghost">Back</button>`);
+const w2=wt(2,`<small class="muted b">STEP 3 OF 5</small><h2>Your past attendance</h2><div class="muted">Pick one. You can change it any time.</div>
+ <div class="card" style="margin-top:14px"><div class="b">Mark on the calendar</div><div class="muted">Every class since 6 Jan shows up, ready to mark day by day.</div></div>
+ <div class="card"><div class="b">I know my numbers</div><div class="muted">Type classes attended and held per subject.</div></div>
+ <div class="card"><div class="b">Skip for now</div></div>`);
+const w3=wt(3,`<small class="muted b">STEP 4 OF 5</small><h2>Set up your phone</h2>
+ <div class="card perm"><span class="ic">${ic('bell')}</span><div style="flex:1"><div class="b">Notifications</div><div class="muted">Class reminders and the 8:30 pm check-in.</div><button class="btn" style="min-height:40px">Allow</button></div></div>
+ <div class="card perm"><span class="ic">${ic('batt')}</span><div style="flex:1"><div class="b">Battery</div><div class="muted">OnePlus can delay reminders to save battery.</div><button class="btn t" style="min-height:40px">Don't optimise Planner</button></div></div>
+ <div class="card perm"><span class="ic">${ic('home')}</span><div style="flex:1"><div class="b">Home screen page</div><div class="muted">Your cards on the leftmost page.</div><button class="btn t" style="min-height:40px">Add Planner page</button></div></div>`)+
+ `<div class="scrim"></div><div class="sys">${ic('bell').replace('<svg','<svg style="width:22px;height:22px;display:block;margin:auto"')}<h4>Allow Planner to send you notifications?</h4><div class="sb2"><span>Don't allow</span><span>Allow</span></div></div>`;
+const w4=wt(3,`<small class="muted b">STEP 4 OF 5 · HOME SCREEN</small><h2>Put Planner on your home screen</h2><div class="muted">A full page of cards on your leftmost home screen: next class, today, attendance.</div>
+ <div class="card" style="margin-top:14px"><div class="w" style="background:var(--fill)"><small>NEXT CLASS</small><b>Computer Vision</b><p>10:35 · in 12 min</p></div><div class="w" style="background:var(--fill)"><small>ATTENDANCE</small><b>82%</b><p>Safe to miss 3</p></div></div>
+ <button class="btn">Add Planner page</button><div class="muted" style="padding:8px 4px">Then long-press it and drag it to the first page. Turn off your launcher's own left page if you like.</div>`)+
+ `<div class="scrim"></div><div class="sys"><h4>Add to home screen?</h4><div style="text-align:center;opacity:.8">Planner page · 4 × 5</div><div class="sb2"><span>Cancel</span><span>Add</span></div></div>`;
+
+const home=`<div class="body" style="padding-top:44px">
+ <div class="w"><small>MONDAY · TODAY</small><b>21 December</b></div>
+ <div class="w"><small>NOW</small><b>Big Data Management</b><p>Until 10:35 am · then Computer Vision</p></div>
+ <div class="w"><small>TODAY · MON 21 DEC</small><b>7 things</b><p>10:35 Computer Vision<br>12:05 Lunch<br>2:10 Competitive Prog.<br>2:30 Club meet<br>6:00 Gym</p></div>
+ <div class="w"><small>ATTENDANCE</small><b>82%</b><p>Safe to miss 3 · 4 to mark</p></div>
+ </div><div class="pdots"><i class="on"></i><i></i><i></i></div><div class="dock"><i></i><i></i><i></i><i></i></div>`;
+
+document.getElementById('stage').innerHTML=
+ H('Everyday')+
+ shot('Today','Overall % first. Then now and next, then every unmarked class, today and late days, each with a subject %, one-tap marking and Change for a swap recorded late. Clashes are stacked and tagged. Mess and gym fold into one line until they matter. Every class has Change.',today)+
+ shot('Change a class, even days later','Works on any day back to the semester start, so a swap noticed two days later is one tap. Swap, other subject, extend, cancel.',changeSheet)+
+ shot('Add an event, with a clash warning','One + for events, tasks and thoughts. A clash never blocks you. A planned skip marks nothing; tonight\u2019s check-in starts that class on Absent.',addSheet)+
+ H('Attendance')+
+ shot('Attendance','Pick a semester at the top. One ring, one sentence, what to mark, then subjects.',att)+
+ shot('Subject','Present, absent, total, advice, then the month. Tap a past day to mark it.',subject)+
+ H('Timetables')+
+ shot('Timetables tab','This week, merged from every timetable you show. Your timetables listed by name: classes, mess, gym, anything.',tt)+
+ shot('One timetable','Rename, show on Today, reminders, rows. Add one from a PDF or photo, a copy, the mess preset, or empty.',ttEdit)+
+ shot('Plan','Tasks, events and thoughts as three short lists instead of one long page.',plan)+
+ H('Menu and settings')+
+ shot('☰ menu','Only four things. Mess is in Timetables, thoughts in Plan, backup in Settings.',drawer)+
+ shot('Settings','Six short rows instead of one long scroll.',settings)+
+ shot('Semesters','Every semester kept with its numbers. End one, start the next with a new timetable.',sems)+
+ H('First run walkthrough')+
+ shot('Semester start','The question 0.3 never asked. No silent default: pick a day.',w1)+
+ shot('Past attendance','Part of step 3, after target and rule. Calendar, numbers, or skip.',w2)+
+ shot('Phone setup, asked in the app','Each card triggers Android\u2019s own pop-up. If notifications were refused twice, the button opens the settings page instead.',w3)+
+ shot('Home screen page','"Add Planner page" shows Android\u2019s own add-widget pop-up where the launcher supports it; otherwise three short steps.',w4)+
+ H('On your phone')+
+ shot('Leftmost home screen','The full-page widget on the stock OnePlus launcher. Tap any card to open that screen.',home,{wall:true});
+</script>
+</body>
+</html>
